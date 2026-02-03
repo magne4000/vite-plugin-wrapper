@@ -25,6 +25,7 @@ export default { bar: 'bar' };
     },
   },
 } satisfies Plugin;
+
 const defaultBuildOptions = {
   ssr: {},
   build: {
@@ -44,10 +45,10 @@ export async function evalModule(code: string) {
   return JSON.parse(JSON.stringify((0, eval)(mod)));
 }
 
-export async function build(p: Plugin) {
+export async function build(...p: Plugin[]) {
   const result = await viteBuild({
     ...defaultBuildOptions,
-    plugins: [...defaultBuildOptions.plugins, p],
+    plugins: [...defaultBuildOptions.plugins, ...p],
   });
 
   const output = Array.isArray(result) ? result[0]!.output : (result as any).output;
