@@ -45,10 +45,22 @@ export async function evalModule(code: string) {
   return JSON.parse(JSON.stringify((0, eval)(mod)));
 }
 
-export async function build(...p: Plugin[]) {
+export async function build(options: { plugins: Plugin[]; input?: string }) {
+  const additionalOptions = options.input
+    ? {
+        build: {
+          ...defaultBuildOptions.build,
+          rollupOptions: {
+            ...defaultBuildOptions.build.rollupOptions,
+            input: options.input,
+          },
+        },
+      }
+    : {};
   const result = await viteBuild({
     ...defaultBuildOptions,
-    plugins: [...defaultBuildOptions.plugins, ...p],
+    ...additionalOptions,
+    plugins: [...defaultBuildOptions.plugins, ...options.plugins],
   });
 
   const output = Array.isArray(result) ? result[0]!.output : (result as any).output;
