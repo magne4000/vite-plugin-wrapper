@@ -28,21 +28,27 @@ export function wrapper(options: WrapperOptions): Plugin {
   const wrapperSymbol = `wrapper_${Math.random().toString(36).slice(2, 11)}`;
   const re_wrapper = new RegExp(`[&?]${wrapperSymbol}\\b`);
 
-  const staticFilter = typeof options.resolveId.filter === "function" ? {} : options.resolveId.filter;
-  const filterFn = typeof options.resolveId.filter === "function" ? options.resolveId.filter : () => true;
+  let staticFilter: { id?: StringFilter<RegExp> } = {};
+  let filterFn: (id: string, importer?: string | undefined) => boolean | Promise<boolean>;
 
-  if (Array.isArray(staticFilter.id)) {
-    staticFilter.id.push(re_unwrap);
-  } else if (staticFilter.id instanceof RegExp) {
-    staticFilter.id = [staticFilter.id, re_unwrap];
+  if (typeof options.resolveId.filter === "function") {
+    filterFn = options.resolveId.filter;
   } else {
-    staticFilter.id ??= {};
-    if (!staticFilter.id.include) {
-      staticFilter.id.include ??= [];
-    } else if (!Array.isArray(staticFilter.id.include)) {
-      staticFilter.id.include = [staticFilter.id.include];
+    staticFilter = options.resolveId.filter;
+    filterFn = () => true;
+    if (Array.isArray(staticFilter.id)) {
+      staticFilter.id.push(re_unwrap);
+    } else if (staticFilter.id instanceof RegExp) {
+      staticFilter.id = [staticFilter.id, re_unwrap];
+    } else {
+      staticFilter.id ??= {};
+      if (!staticFilter.id.include) {
+        staticFilter.id.include ??= [];
+      } else if (!Array.isArray(staticFilter.id.include)) {
+        staticFilter.id.include = [staticFilter.id.include];
+      }
+      staticFilter.id.include.push(re_unwrap);
     }
-    staticFilter.id.include.push(re_unwrap);
   }
 
   return {
@@ -50,7 +56,7 @@ export function wrapper(options: WrapperOptions): Plugin {
     enforce: "pre",
 
     resolveId: {
-      ...staticFilter,
+      filter: staticFilter,
       async handler(id, importer) {
         if (id.match(re_unwrap)) {
           return id.replace(re_unwrap, "");
