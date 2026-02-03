@@ -1,0 +1,33 @@
+{
+  "name": "vite-plugin-wrapper",
+  "version": "0.0.0",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": "./dist/index.js"
+  },
+  "scripts": {
+    "dev": "tsdown --watch",
+    "build": "tsdown",
+    "test": "vitest run",
+    "test:types": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.3.9",
+    "@types/node": "^22.19.3",
+    "@vikejs/biome-config": "^2.0.1",
+    "tsdown": "^0.20.1",
+    "typescript": "^5.9.3",
+    "vite": "^7.3.0",
+    "vitest": "^4.0.18"
+  },
+  "peerDependencies": {
+    "vite": "^7.3.0"
+  },
+  "files": [
+    "dist/"
+  ],
+  "repository": "github:magne4000/vite-plugin-wrapper",
+  "license": "MIT"
+}
