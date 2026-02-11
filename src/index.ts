@@ -11,7 +11,8 @@ type StringFilter<Value = string | RegExp> =
       exclude?: Value | Array<Value>;
     };
 
-type LoadCallback = (id: string) => string | Promise<string>;
+// biome-ignore lint/complexity/noBannedTypes: ok
+type LoadCallback = Extract<Plugin["load"], Function>;
 
 export interface WrapperOptions {
   resolveId: {
@@ -74,10 +75,10 @@ export function wrapper(options: WrapperOptions): Plugin {
       filter: {
         id: re_wrapper,
       },
-      handler(id) {
+      handler(id, opts) {
         const wrappedModule = id.replace(re_wrapper, "");
 
-        return options.load(`${wrappedModule}${getSeparator(wrappedModule)}unwrap`);
+        return options.load.call(this, `${wrappedModule}${getSeparator(wrappedModule)}unwrap`, opts);
       },
     },
   };
