@@ -25,8 +25,9 @@ export interface WrapperOptions {
   load: LoadCallback;
 }
 
+let wrapperCounter = 0;
 export function wrapper(options: WrapperOptions): Plugin {
-  const wrapperSymbol = `wrapper_${Math.random().toString(36).slice(2, 11)}`;
+  const wrapperSymbol = `wrapper_${wrapperCounter++}`;
   const re_wrapper = new RegExp(`[&?]${wrapperSymbol}\\b`);
 
   let staticFilter: { id?: StringFilter<RegExp> } = {};
